@@ -1,0 +1,6 @@
+{
+  "name": "Paperline",
+  "description": "A modern PDF editor and AI PDF tools platform to edit, convert, fill, and manage documents cleanly across desktop, tablet, and mobile.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

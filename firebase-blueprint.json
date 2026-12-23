@@ -1,0 +1,167 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user profile record. Never contains writable role, admin, or quota fields.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 180
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "displayName", "createdAt", "updatedAt"]
+    },
+    "SubscriptionRecord": {
+      "title": "SubscriptionRecord",
+      "description": "Authoritative subscription plan and quota state. Read by owner or verified Admin; write strictly by verified Owner/Admin.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "planId": {
+          "type": "string",
+          "enum": ["starter-15", "standard-30", "pro-50"]
+        },
+        "downloadsLimit": {
+          "type": "number"
+        },
+        "downloadsUsed": {
+          "type": "number"
+        },
+        "startedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "planId", "downloadsLimit", "downloadsUsed", "startedAt", "expiresAt", "updatedAt"]
+    },
+    "DocumentVersionRecord": {
+      "title": "DocumentVersionRecord",
+      "description": "Metadata-only record tracking saved and downloaded document versions (no PDF binary contents).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "documentId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "versionId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fileName": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "toolId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "status": {
+          "type": "string",
+          "enum": ["saved", "downloaded"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "documentId", "versionId", "fileName", "toolId", "status", "createdAt", "updatedAt"]
+    },
+    "AdminActivityRecord": {
+      "title": "AdminActivityRecord",
+      "description": "Owner/Admin-only activity log metadata with 60-day expiry. Never stores PDF binary contents.",
+      "type": "object",
+      "properties": {
+        "ownerEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 180
+        },
+        "operationType": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "documentRef": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "status": {
+          "type": "string",
+          "enum": ["completed", "failed", "verified", "pending"]
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerEmail", "operationType", "documentRef", "status", "note", "createdAt", "expiresAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "UserProfile" },
+      "description": "Private user account profile isolated to the owner or verified Owner/Admin."
+    },
+    "/subscriptions/{userId}": {
+      "schema": { "$ref": "SubscriptionRecord" },
+      "description": "Server/Admin-managed subscription validity and download quota."
+    },
+    "/users/{userId}/documentVersions/{versionKey}": {
+      "schema": { "$ref": "DocumentVersionRecord" },
+      "description": "Unique documentId + versionId ledger preventing duplicate download deductions."
+    },
+    "/adminActivity/{logId}": {
+      "schema": { "$ref": "AdminActivityRecord" },
+      "description": "Private Owner/Admin work history retained for 60 days; inaccessible to normal users."
+    }
+  }
+}
